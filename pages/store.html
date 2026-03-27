@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ร้านอะไหล่รถยนต์ออนไลน์ แสดงเฉพาะชิ้นส่วนที่เข้ากับรถของคุณ">
+    <title>ร้านอะไหล่ - HelpMeCar</title>
+    <link rel="stylesheet" href="../css/style.css">
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="../index.html" class="navbar-brand">
+                🔧 HelpMeCar
+            </a>
+
+            <button class="navbar-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <ul class="navbar-menu" id="navMenu">
+                <li><a href="../index.html" class="navbar-link">หน้าหลัก</a></li>
+                <li><a href="vehicles.html" class="navbar-link">รถของฉัน</a></li>
+                <li><a href="history.html" class="navbar-link">ประวัติซ่อม</a></li>
+                <li><a href="booking.html" class="navbar-link">จองซ่อม</a></li>
+                <li class="navbar-divider"></li>
+                <li><a href="mechanics.html" class="navbar-link">ค้นหาช่าง</a></li>
+                <li><a href="store.html" class="navbar-link active">ร้านอะไหล่</a></li>
+                <li><a href="insurance-rental.html" class="navbar-link">ประกัน/พรบ</a></li>
+                <li><a href="consultation.html" class="navbar-link">AI ปรึกษา</a></li>
+                <li class="navbar-actions">
+                    <a href="mechanic-dashboard.html" class="btn-nav-cta">🔧 โหมดช่าง</a>
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container section">
+        <h1 class="mb-3">🛒 ร้านอะไหล่</h1>
+
+        <div class="card mb-3" style="background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%); color: white;">
+            <div class="card-body">
+                <div class="flex-between">
+                    <div style="flex: 1;">
+                        <h3 class="mb-1" style="color: white; font-weight: 700;">🚗 My Garage</h3>
+                        <div id="myGarageSelector" class="mb-2"></div>
+                        <p class="mb-0" style="color: white; font-weight: 600; font-size: 1.1rem;" id="myGarageVehicle">
+                            กำลังโหลด...</p>
+                    </div>
+                    <div>
+                        <label class="form-check" style="cursor: pointer;">
+                            <input type="checkbox" id="compatibleOnlyFilter" class="form-check-input" checked>
+                            <span style="color: white; font-weight: 600; font-size: 1.05rem;">แสดงเฉพาะอะไหล่ที่เข้ากับรถของฉัน</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" class="form-control" placeholder="ค้นหาอะไหล่...">
+            </div>
+
+            <select id="categoryFilter" class="form-control" style="flex: 0 0 200px;">
+                <option value="">ทุกหมวดหมู่</option>
+                <option value="แบตเตอรี่">แบตเตอรี่</option>
+                <option value="ยาง">ยาง</option>
+                <option value="น้ำมันเครื่อง">น้ำมันเครื่อง</option>
+                <option value="ระบบเบรก">ระบบเบรก</option>
+                <option value="ไส้กรอง">ไส้กรอง</option>
+                <option value="ระบบจุดระเบิด">ระบบจุดระเบิด</option>
+                <option value="ระบบแอร์">ระบบแอร์</option>
+            </select>
+
+            <select id="sortBy" class="form-control" style="flex: 0 0 180px;">
+                <option value="name">เรียงตามชื่อ</option>
+                <option value="price-low">ราคาต่ำ → สูง</option>
+                <option value="price-high">ราคาสูง → ต่ำ</option>
+                <option value="stock">มีสินค้ามาก → น้อย</option>
+            </select>
+
+            <button class="btn btn-primary" onclick="viewCart()">
+                🛒 ตะกร้า (<span id="cartCount">0</span>)
+            </button>
+        </div>
+
+        <p class="text-muted mb-3">
+            พบ <strong id="resultsCount">0</strong> รายการ
+        </p>
+
+        <div id="partsGrid" class="grid grid-4">
+            </div>
+
+        <div id="noResults" class="text-center d-none" style="padding: 3rem 0;">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">📦</div>
+            <h3 class="text-muted">ไม่พบสินค้าที่ตรงกับเงื่อนไข</h3>
+            <p class="text-muted">ลองเปลี่ยนตัวกรองหรือคำค้นหา</p>
+        </div>
+    </main>
+
+    <nav class="mobile-bottom-nav">
+        <a href="../index.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon">🏠</span>
+            <span class="bottom-nav-label">หน้าหลัก</span>
+        </a>
+        <a href="vehicles.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon">🚗</span>
+            <span class="bottom-nav-label">รถของฉัน</span>
+        </a>
+        <a href="booking.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon">📅</span>
+            <span class="bottom-nav-label">จองซ่อม</span>
+        </a>
+        <button class="bottom-nav-item" id="mobileMenuBtn" aria-label="Open menu" >
+            <span class="bottom-nav-icon">🍔</span>
+            <span class="bottom-nav-label">เมนู</span>
+        </button>
+    </nav>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🛒 ตะกร้าสินค้า</h3>
+                <button class="modal-close" onclick="modal.close('cartModal')">×</button>
+            </div>
+            <div class="modal-body" id="cartItems"></div>
+            <div class="modal-footer flex-between">
+                <div>
+                    <strong>รวมทั้งหมด:</strong>
+                    <span id="cartTotal" class="text-primary" style="font-size: 1.5rem; margin-left: 1rem;">฿0</span>
+                </div>
+                <div class="flex-center gap-2">
+                    <button class="btn btn-outline" onclick="modal.close('cartModal')">ปิด</button>
+                    <button class="btn btn-primary" onclick="checkout()">สั่งซื้อ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="partModal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3>เพิ่มสินค้าใหม่</h3>
+                <button class="modal-close" onclick="modal.close('partModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="partForm">
+                    <div class="form-group mb-3">
+                        <label for="partImage" class="form-label">รูปสินค้า</label>
+                        <input type="file" id="partImage" class="form-control" accept="image/*" style="background: white; color: black;">
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/store.js"></script>
+</body>
+</html>

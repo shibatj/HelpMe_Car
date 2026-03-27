@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard ช่าง - HelpMeCar</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        /* Job card for mechanic view */
+        .job-request-card {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.25rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s;
+        }
+
+        .job-request-card.emergency {
+            border-left: 4px solid var(--danger);
+        }
+
+        .job-request-card.scheduled {
+            border-left: 4px solid var(--brand-primary);
+        }
+
+        .job-request-card:hover {
+            box-shadow: var(--shadow-md);
+        }
+
+        .job-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin: 0.4rem 0 0.75rem;
+        }
+
+        .job-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Stat card */
+        .dash-stat {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.25rem;
+        }
+
+        .dash-stat-val {
+            font-size: 1.6rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-top: 0.25rem;
+        }
+
+        /* Online indicator */
+        .online-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--success);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+            }
+
+            50% {
+                box-shadow: 0 0 0 6px rgba(22, 163, 74, 0.1);
+            }
+        }
+
+        .offline-dot {
+            background: var(--text-muted);
+            animation: none;
+            box-shadow: none;
+        }
+
+        /* Info banner */
+        .info-banner {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            background: var(--brand-light);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            border-radius: var(--radius-lg);
+            padding: 0.875rem 1.25rem;
+            margin-bottom: 1.5rem;
+            font-size: 0.875rem;
+        }
+
+        .info-banner strong {
+            color: var(--brand-primary);
+            display: block;
+        }
+
+        .info-banner p {
+            color: var(--text-secondary);
+            margin: 0.2rem 0 0;
+        }
+
+        /* Section header labels */
+        .section-label-tag {
+            font-size: 0.72rem;
+            font-weight: 600;
+            border-radius: 99px;
+            padding: 0.15rem 0.65rem;
+        }
+
+        /* Emergency countdown */
+        @keyframes countdownPulse {
+
+            0%,
+            100% {
+                color: #DC2626;
+            }
+
+            50% {
+                color: #F87171;
+            }
+        }
+
+        .countdown-urgent {
+            animation: countdownPulse 0.8s ease-in-out infinite;
+        }
+
+        /* Empty state boxes */
+        .emergency-empty-box {
+            background: linear-gradient(135deg, #FFF5F5, #FEE2E2);
+            border: 1.5px solid #FECACA;
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .scheduled-empty-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="mechanic-dashboard.html" class="navbar-brand">🔧 HelpMeCar</a>
+            <button class="navbar-toggle" id="navToggle" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="navbar-menu" id="navMenu">
+                <li><a href="mechanic-dashboard.html" class="navbar-link active">Dashboard</a></li>
+                <li><a href="mechanic-jobs.html" class="navbar-link">งานทั้งหมด</a></li>
+                <li class="navbar-divider"></li>
+                <li>
+                    <a href="../index.html" class="navbar-link" style="color: var(--success); font-weight: 700;">
+                        🚗 โหมดเจ้าของรถ
+                    </a>
+                </li>
+                <li class="navbar-actions">
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container section">
+
+        <!-- Header -->
+        <div
+            style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem;">
+            <div>
+                <h1 style="font-size: 1.5rem; margin-bottom: 0.1rem;">🔧 Dashboard ช่าง</h1>
+                <p class="text-muted" style="font-size: 0.875rem; margin: 0;" id="mechanicName">กำลังโหลด...</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <div style="display: flex; align-items: center; gap: 0.4rem; font-size: 0.85rem; font-weight: 600;">
+                    <span class="online-dot" id="statusDot"></span>
+                    <span id="statusText">ออนไลน์</span>
+                </div>
+                <button class="btn btn-outline btn-sm" id="toggleStatusBtn" onclick="toggleOnlineStatus()">
+                    ⏸️ หยุดรับงาน
+                </button>
+            </div>
+        </div>
+
+        <!-- Info Banner -->
+        <div class="info-banner">
+            <span style="font-size: 1.5rem;">📲</span>
+            <div>
+                <strong>ระบบส่งงานมาหาคุณโดยอัตโนมัติ — คุณไม่ต้องหาลูกค้าเอง</strong>
+                <p>
+                    📅 <strong style="color: var(--brand-primary);">งานนัดหมาย:</strong> ลูกค้าเลือกคุณมาเอง
+                    รับ-ปฏิเสธได้
+                    &nbsp;|&nbsp;
+                    🚨 <strong style="color: #DC2626;">งานฉุกเฉิน:</strong> ระบบส่งตรงมาให้ — ต้องตอบรับภายใน 2 นาที
+                </p>
+            </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="grid grid-4 gap-3 mb-4">
+            <div class="dash-stat bg-gradient-blue">
+                <p class="stat-title">งานวันนี้</p>
+                <div class="dash-stat-val" id="todayJobs">0</div>
+            </div>
+            <div class="dash-stat bg-gradient-green">
+                <p class="stat-title">รายได้เดือนนี้</p>
+                <div class="dash-stat-val" id="monthlyEarnings">฿0</div>
+            </div>
+            <div class="dash-stat bg-gradient-orange">
+                <p class="stat-title">คะแนน</p>
+                <div class="dash-stat-val" id="mechanicRating">0 ⭐</div>
+            </div>
+            <div class="dash-stat bg-gradient-purple">
+                <p class="stat-title">งานสำเร็จ</p>
+                <div class="dash-stat-val" id="completedJobs">0</div>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 1: EMERGENCY JOBS (ระบบส่งตรง) ===== -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+            <h3
+                style="font-size: 1rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                🚨 งานฉุกเฉิน
+                <span class="section-label-tag" style="background: rgba(220,38,38,0.1); color: #DC2626;">ระบบส่งตรง —
+                    ต้องตอบรับภายใน 2 นาที</span>
+            </h3>
+            <span class="badge badge-danger" id="emergencyCountBadge">1</span>
+        </div>
+
+        <!-- Emergency Job Card (Demo - system assigned) -->
+        <div id="demoEmergencyJob" class="job-request-card emergency">
+            <div
+                style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.25rem;">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.25rem;">
+                        <span class="badge badge-danger">🚨 ฉุกเฉิน</span>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);">ระบบส่งตรง — คุณไม่ต้องรับสาย</span>
+                    </div>
+                    <h4 style="font-size: 0.95rem; margin: 0 0 0.1rem;">เครื่องยนต์ดับกะทันหัน</h4>
+                    <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">ถนนวิภาวดีรังสิต กรุงเทพฯ</p>
+                </div>
+                <div style="text-align: right; flex-shrink: 0;">
+                    <p style="font-size: 0.7rem; color: var(--text-muted); margin: 0;">ต้องตอบรับภายใน</p>
+                    <strong style="font-size: 1.4rem; color: #DC2626;" id="emergencyCountdown">2:00</strong>
+                </div>
+            </div>
+            <div class="job-meta">
+                <span>📍 2.3 กม. จากคุณ</span>
+                <span>🚗 Toyota Camry 2020</span>
+                <span>💰 ประมาณ 800–1,500 บาท</span>
+                <span>👤 คอลเซ็นเตอร์เป็นคนประสานงาน</span>
+            </div>
+            <div class="job-actions">
+                <button class="btn btn-sm" onclick="rejectEmergencyJob()"
+                    style="border: 1.5px solid #DC2626; color: #DC2626; background: transparent;">❌ ปฏิเสธ</button>
+                <button class="btn btn-sm" onclick="acceptEmergencyJob()"
+                    style="background: linear-gradient(135deg, #DC2626, #EF4444); color: white; flex: 1; font-weight: 700;">🚨
+                    รับงานฉุกเฉิน</button>
+            </div>
+        </div>
+
+        <!-- Emergency empty state (hidden by default) -->
+        <div id="emergencyEmptyState" class="emergency-empty-box" style="display: none; margin-bottom: 2rem;">
+            <div style="font-size: 2rem; margin-bottom: 0.4rem;">✅</div>
+            <p style="font-weight: 600; color: #991B1B; margin: 0 0 0.1rem;">ไม่มีงานฉุกเฉินในขณะนี้</p>
+            <p class="text-muted" style="font-size: 0.78rem; margin: 0;">
+                ระบบจะส่งงานมาให้ทันทีเมื่อมีลูกค้าฉุกเฉินในบริเวณใกล้เคียง</p>
+        </div>
+
+        <!-- ===== SECTION 2: SCHEDULED JOBS (ลูกค้าเลือก) ===== -->
+        <div
+            style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; margin-top: 0.5rem;">
+            <h3
+                style="font-size: 1rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                📅 งานนัดหมาย
+                <span class="section-label-tag"
+                    style="background: rgba(37,99,235,0.1); color: var(--brand-primary);">ลูกค้าเลือกคุณมาเอง</span>
+            </h3>
+            <span class="badge badge-primary" id="pendingCountBadge">0</span>
+        </div>
+        <div id="pendingJobsList" style="margin-bottom: 2rem;">
+            <div class="scheduled-empty-box">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">⏳</div>
+                <p style="font-weight: 600; margin-bottom: 0.1rem;">รองานเข้ามา...</p>
+                <p class="text-muted" style="font-size: 0.8rem; margin: 0;">
+                    ระบบจะแจ้งเตือนเมื่อลูกค้าเลือกคุณสำหรับงานนัดหมาย</p>
+            </div>
+        </div>
+
+        <!-- ===== SECTION 3: ACTIVE JOBS ===== -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+            <h3 style="font-size: 1rem; font-weight: 700; margin: 0;">⚡ งานที่กำลังทำ</h3>
+        </div>
+        <div id="activeJobsList">
+            <div
+                style="background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; text-align: center;">
+                <p class="text-muted" style="margin: 0; font-size: 0.875rem;">ไม่มีงานที่กำลังดำเนินอยู่</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+        <a href="mechanic-dashboard.html" class="bottom-nav-item active">
+            <span class="bottom-nav-icon">🏠</span>
+            <span class="bottom-nav-label">หน้าหลัก</span>
+        </a>
+        <a href="mechanic-jobs.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon">📋</span>
+            <span class="bottom-nav-label">งานทั้งหมด</span>
+        </a>
+        <button class="bottom-nav-item" id="mobileMenuBtn" aria-label="Open menu" >
+            <span class="bottom-nav-icon">🍔</span>
+            <span class="bottom-nav-label">เมนู</span>
+        </button>
+    </nav>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/mechanic-dashboard.js"></script>
+    <script>
+
+        // Online/offline toggle
+        let isOnline = true;
+        function toggleOnlineStatus() {
+            isOnline = !isOnline;
+            const dot = document.getElementById('statusDot');
+            const text = document.getElementById('statusText');
+            const btn = document.getElementById('toggleStatusBtn');
+            if (isOnline) {
+                dot.className = 'online-dot';
+                text.textContent = 'ออนไลน์';
+                btn.innerHTML = '⏸️ หยุดรับงาน';
+                utils.showNotification('สถานะ: ออนไลน์ — พร้อมรับงาน', 'success');
+            } else {
+                dot.className = 'online-dot offline-dot';
+                text.textContent = 'พักงาน';
+                btn.innerHTML = '▶️ กลับมารับงาน';
+                utils.showNotification('สถานะ: พักงานชั่วคราว', 'info');
+            }
+        }
+
+        // Emergency countdown timer (2 minutes)
+        let countdownSec = 120;
+        const countdownEl = document.getElementById('emergencyCountdown');
+        const countdownTimer = setInterval(() => {
+            countdownSec--;
+            if (countdownSec <= 30 && countdownEl) {
+                countdownEl.classList.add('countdown-urgent');
+            }
+            if (countdownSec <= 0) {
+                clearInterval(countdownTimer);
+                const demo = document.getElementById('demoEmergencyJob');
+                if (demo) { demo.style.opacity = '0.4'; demo.style.pointerEvents = 'none'; }
+                if (countdownEl) countdownEl.textContent = 'หมดเวลา';
+                document.getElementById('emergencyCountBadge').textContent = '0';
+                document.getElementById('emergencyEmptyState').style.display = 'block';
+                utils.showNotification('หมดเวลารับงานฉุกเฉิน — ระบบส่งงานให้ช่างคนถัดไปแล้ว', 'info');
+                return;
+            }
+            const m = Math.floor(countdownSec / 60);
+            const s = countdownSec % 60;
+            if (countdownEl) countdownEl.textContent = `${m}:${String(s).padStart(2, '0')}`;
+        }, 1000);
+
+        function acceptEmergencyJob() {
+            clearInterval(countdownTimer);
+            const demo = document.getElementById('demoEmergencyJob');
+            if (demo) demo.remove();
+            document.getElementById('emergencyEmptyState').style.display = 'block';
+            document.getElementById('emergencyCountBadge').textContent = '0';
+            document.getElementById('activeJobsList').innerHTML = `
+                <div class="job-request-card emergency">
+                    <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                        <span class="badge badge-danger">🚨 ฉุกเฉิน</span>
+                        <span class="badge badge-success">⚡ กำลังเดินทาง</span>
+                    </div>
+                    <h4 style="font-size: 0.95rem; margin-bottom: 0.25rem;">เครื่องยนต์ดับกะทันหัน — ถนนวิภาวดี</h4>
+                    <div class="job-meta">
+                        <span>📍 2.3 กม.</span>
+                        <span>🚗 Toyota Camry 2020</span>
+                        <span>💰 800–1,500 บาท</span>
+                    </div>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0.25rem 0 0.75rem;">
+                        📞 คอลเซ็นเตอร์กำลังแจ้งลูกค้าว่าคุณกำลังเดินทางไปหา
+                    </p>
+                    <div class="job-actions">
+                        <button class="btn btn-primary btn-sm" style="flex:1;" onclick="utils.showNotification('นำทางไปยังตำแหน่งลูกค้าแล้ว', 'info')">📍 นำทาง</button>
+                        <button class="btn btn-outline btn-sm" onclick="utils.showNotification('โทรหาคอลเซ็นเตอร์แล้ว', 'success')">📞 คอลเซ็นเตอร์</button>
+                    </div>
+                </div>
+            `;
+            utils.showNotification('รับงานฉุกเฉินสำเร็จ! คอลเซ็นเตอร์จะประสานงานกับลูกค้าให้คุณ', 'success');
+        }
+
+        function rejectEmergencyJob() {
+            clearInterval(countdownTimer);
+            const demo = document.getElementById('demoEmergencyJob');
+            if (demo) demo.remove();
+            document.getElementById('emergencyEmptyState').style.display = 'block';
+            document.getElementById('emergencyCountBadge').textContent = '0';
+            utils.showNotification('ปฏิเสธงานแล้ว — ระบบส่งงานให้ช่างคนถัดไปทันที', 'info');
+        }
+    </script>
+</body>
+
+</html>

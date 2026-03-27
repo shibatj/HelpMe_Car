@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="จองช่างซ่อมรถฉุกเฉินหรือนัดหมายล่วงหน้า">
+    <title>จองบริการ - HelpMeCar</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        .type-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.5rem; }
+        .type-option { border: 2px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; cursor: pointer; text-align: center; transition: all 0.2s ease; background: var(--bg-card); }
+        .type-option.selected-emergency { border-color: var(--danger); background: var(--danger-bg); }
+        .type-option.selected-scheduled { border-color: var(--brand-primary); background: var(--brand-light); }
+        .type-option input[type=radio] { display: none; }
+        .type-option .type-icon { font-size: 2rem; display: block; margin-bottom: 0.35rem; }
+        .type-option .type-label { font-weight: 700; font-size: 0.95rem; }
+        .type-option .type-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; }
+        .emergency-info { background: var(--danger-bg); border: 1.5px solid var(--danger); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+        .emergency-info h4 { color: var(--danger); margin-bottom: 0.35rem; font-size: 0.95rem; }
+        .emergency-phone { display: inline-flex; align-items: center; gap: 0.5rem; background: white; border-radius: var(--radius-md); padding: 0.4rem 0.875rem; margin-top: 0.5rem; font-weight: 800; color: var(--danger); font-size: 1rem; }
+        [data-theme="dark"] .emergency-phone { background: rgba(0, 0, 0, 0.3); }
+        .rental-suggest { background: linear-gradient(135deg, #F0FDF4, #D1FAE5); border: 1.5px solid #10B981; border-radius: var(--radius-lg); padding: 0.875rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.875rem; }
+        .rental-suggest-icon { font-size: 1.75rem; flex-shrink: 0; }
+        .rental-suggest a { font-weight: 700; color: #059669; font-size: 0.85rem; text-decoration: underline; display: inline-block; margin-top: 0.15rem; }
+        .assign-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 1.5rem; }
+        .assign-box { background: var(--bg-card); border-radius: var(--radius-lg); padding: 2rem 2.5rem; text-align: center; max-width: 360px; width: 100%; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4); }
+        .assign-spinner { width: 56px; height: 56px; border: 5px solid var(--border); border-top-color: #DC2626; border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 1rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .assign-step { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; min-height: 1.4rem; }
+        .assign-mechanic-found { background: linear-gradient(135deg, #F0FDF4, #D1FAE5); border: 2px solid #10B981; border-radius: var(--radius-md); padding: 1rem; margin-top: 1.25rem; display: none; }
+        .step-label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.5rem; }
+        .step-num { width: 20px; height: 20px; background: var(--brand-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 800; flex-shrink: 0; }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="../index.html" class="navbar-brand">🔧 HelpMeCar</a>
+            <button class="navbar-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <ul class="navbar-menu" id="navMenu">
+                <li><a href="../index.html" class="navbar-link">หน้าหลัก</a></li>
+                <li><a href="vehicles.html" class="navbar-link">รถของฉัน</a></li>
+                <li><a href="history.html" class="navbar-link">ประวัติซ่อม</a></li>
+                <li><a href="booking.html" class="navbar-link active">จองซ่อม</a></li>
+                <li class="navbar-divider"></li>
+                <li><a href="mechanics.html" class="navbar-link">ค้นหาช่าง</a></li>
+                <li><a href="store.html" class="navbar-link">ร้านอะไหล่</a></li>
+                <li><a href="insurance-rental.html" class="navbar-link">ประกัน/พรบ</a></li>
+                <li><a href="consultation.html" class="navbar-link">AI ปรึกษา</a></li>
+                <li class="navbar-actions">
+                    <a href="mechanic-dashboard.html" class="btn-nav-cta">🔧 โหมดช่าง</a>
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container section">
+        <div style="margin-bottom: 1.5rem;">
+            <h1 id="pageTitle" style="font-size: 1.5rem; margin-bottom: 0.25rem;">📋 จองบริการซ่อมรถ</h1>
+            <p class="text-muted" style="font-size: 0.875rem; margin: 0;">เลือกประเภทบริการและกรอกรายละเอียด</p>
+        </div>
+
+        <div class="step-label"><span class="step-num">1</span> เลือกประเภทบริการ</div>
+        <div class="type-selector mb-4">
+            <label class="type-option selected-emergency" id="emergencyCard">
+                <input type="radio" name="serviceType" value="emergency" checked
+                    onchange="updateServiceType('emergency')">
+                <span class="type-icon">🚨</span>
+                <div class="type-label" style="color: var(--danger);">ฉุกเฉิน</div>
+                <div class="type-sub">ช่างถึงใน 30-60 นาที</div>
+            </label>
+            <label class="type-option" id="scheduledCard">
+                <input type="radio" name="serviceType" value="scheduled" onchange="updateServiceType('scheduled')">
+                <span class="type-icon">📅</span>
+                <div class="type-label">นัดหมายล่วงหน้า</div>
+                <div class="type-sub">เลือกวันและเวลาเอง</div>
+            </label>
+        </div>
+
+        <div id="emergencyInfoBox" class="emergency-info mb-4">
+            <h4>🚨 ระบบจะจัดช่างให้อัตโนมัติ</h4>
+            <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">
+                ระบบจะเลือกช่างที่อยู่ใกล้ที่สุดและส่งมาหาคุณทันที — คุณไม่ต้องเลือกช่างเอง
+                คอลเซ็นเตอร์จะติดต่อกลับภายใน 5 นาที</p>
+            <a href="tel:02999888" class="emergency-phone"><span>📞</span> 02-999-888</a>
+        </div>
+
+        <div id="rentalSuggestBox" class="rental-suggest mb-4">
+            <div class="rental-suggest-icon">🚗</div>
+            <div>
+                <p style="font-weight: 700; margin: 0; font-size: 0.95rem; color: #065F46;">ต้องการรถระหว่างรอซ่อม?</p>
+                <p style="margin: 0.1rem 0 0; font-size: 0.82rem; color: var(--text-muted);">
+                    เราจัดรถเช่าให้ถึงที่ภายใน 1-2 ชั่วโมง ราคาเริ่มต้น ฿800/วัน</p>
+                <a href="insurance-rental.html#rental">🚗 ดูบริการเช่ารถฉุกเฉิน →</a>
+            </div>
+        </div>
+
+        <form id="bookingForm" onsubmit="handleBooking(event)">
+            <div class="step-label"><span class="step-num">2</span> เลือกรถยนต์</div>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="vehicleSelect" class="form-label">รถที่ต้องการซ่อม</label>
+                        <select id="vehicleSelect" class="form-control" required></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-label"><span class="step-num">3</span> อธิบายปัญหา</div>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="symptoms" class="form-label">อาการ / ปัญหาที่พบ</label>
+                        <textarea id="symptoms" class="form-control" rows="3"
+                            placeholder="เช่น: เครื่องยนต์ดับกะทันหัน มีเสียงผิดปกติ แอร์ไม่เย็น..."
+                            required></textarea>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">แนบรูปภาพ (ไม่บังคับ)</label>
+                        <input type="file" id="problemImages" class="form-control" accept="image/*,video/*" multiple
+                            onchange="handleImageUpload(event)">
+                        <p class="text-muted" style="font-size: 0.78rem; margin-top: 0.35rem;">รองรับ JPG, PNG, WebP
+                            สูงสุด 2MB ต่อไฟล์</p>
+                    </div>
+                    <div id="uploadPreview"></div>
+                </div>
+            </div>
+
+            <div id="scheduleSection" class="d-none">
+                <div class="step-label"><span class="step-num">4</span> เลือกวันเวลา</div>
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <div class="grid grid-2">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="scheduleDate" class="form-label">วันที่</label>
+                                <input type="date" id="scheduleDate" class="form-control">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="scheduleTime" class="form-label">เวลา</label>
+                                <input type="time" id="scheduleTime" class="form-control">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-label"><span class="step-num" id="locationStep">4</span> ตำแหน่งที่อยู่</div>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="form-group">
+                        <label for="location" class="form-label">ที่อยู่ / จุดที่รถเสีย</label>
+                        <textarea id="location" class="form-control" rows="2"
+                            placeholder="ที่อยู่ที่ต้องการให้ช่างมาถึง" required></textarea>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="getCurrentLocation()">
+                        📍 ใช้ตำแหน่ง GPS ปัจจุบัน
+                    </button>
+                </div>
+            </div>
+
+            <div id="mechanicSection" class="d-none">
+                <div class="step-label"><span class="step-num">5</span> เลือกช่างซ่อม</div>
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <p class="text-muted" style="font-size: 0.85rem; margin-bottom: 0.75rem;">
+                            ช่างจะรับงานและยืนยันกลับมาหาคุณ</p>
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                            <label for="mechanicSelect" class="form-label">เลือกช่าง</label>
+                            <select id="mechanicSelect" class="form-control"></select>
+                        </div>
+                        <a href="mechanics.html"
+                            style="font-size: 0.8rem; color: var(--brand-primary);">ดูโปรไฟล์ช่างทั้งหมด →</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4" style="background: var(--bg-subtle); border: 1.5px solid var(--border-strong);">
+                <div class="card-body">
+                    <h4 style="margin-bottom: 0.75rem; font-size: 0.9rem;">📋 สรุปการจอง</h4>
+                    <div style="display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.875rem;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="text-muted">ประเภท</span>
+                            <strong id="summaryType">ฉุกเฉิน</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="text-muted">รถยนต์</span>
+                            <strong id="summaryVehicle">—</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span class="text-muted">ราคาเริ่มต้น</span>
+                            <strong style="color: var(--brand-primary);" id="summaryPrice">500–1,500 บาท</strong>
+                        </div>
+                        <div id="summarySchedule" class="d-none" style="display: flex; justify-content: space-between;">
+                            <span class="text-muted">วันเวลา</span>
+                            <strong id="summaryDateTime">—</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-emergency btn-block btn-lg" id="submitBtn">
+                🚨 แจ้งเหตุฉุกเฉิน — ระบบจัดการให้
+            </button>
+        </form>
+    </main>
+
+    <nav class="mobile-bottom-nav">
+        <a href="../index.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon">🏠</span>
+            <span class="bottom-nav-label">หน้าหลัก</span>
+        </a>
+        <a href="vehicles.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon">🚗</span>
+            <span class="bottom-nav-label">รถของฉัน</span>
+        </a>
+        <a href="booking.html" class="bottom-nav-item active">
+            <span class="bottom-nav-icon">📅</span>
+            <span class="bottom-nav-label">จองซ่อม</span>
+        </a>
+        <button class="bottom-nav-item" id="mobileMenuBtn" aria-label="Open menu" >
+            <span class="bottom-nav-icon">🍔</span>
+            <span class="bottom-nav-label">เมนู</span>
+        </button>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/booking.js"></script>
+</body>
+</html>

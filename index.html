@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="HelpMeCar - บริการช่างซ่อมรถฉุกเฉิน 24/7 พร้อมบริการซื้ออะไหล่และปรึกษาผู้เชี่ยวชาญ">
+    <meta name="keywords" content="ซ่อมรถ, ช่างซ่อมรถ, ซ่อมรถฉุกเฉิน, อะไหล่รถ, บำรุงรักษารถ">
+    <title>HelpMeCar - แดชบอร์ด</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Page-specific styles */
+        .hero-banner {
+            background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 60%, #0EA5E9 100%);
+            border-radius: 16px;
+            padding: 2rem 2.5rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero-banner::after {
+            content: '🚗';
+            position: absolute;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 5rem;
+            opacity: 0.12;
+        }
+
+        .hero-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 0.25rem;
+        }
+
+        .hero-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            color: rgba(255, 255, 255, 0.9);
+            margin: 0;
+        }
+
+        /* Emergency action row */
+        .action-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 1.25rem 1rem;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+            text-align: center;
+            min-height: 90px;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .action-btn .action-icon {
+            font-size: 1.75rem;
+        }
+
+        .action-btn .action-sub {
+            font-size: 0.75rem;
+            font-weight: 500;
+            opacity: 0.85;
+        }
+
+        .action-emergency {
+            background: linear-gradient(135deg, #DC2626, #EF4444);
+            color: white;
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.3);
+        }
+
+        .action-call {
+            background: linear-gradient(135deg, #D97706, #F59E0B);
+            color: white;
+            box-shadow: 0 6px 20px rgba(217, 119, 6, 0.3);
+        }
+
+        /* Vehicle card */
+        .vehicle-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-bar-track {
+            background: var(--bg-muted);
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--brand-primary), var(--brand-accent));
+            border-radius: 3px;
+            transition: width 0.6s ease;
+        }
+
+        /* Service grid */
+        .service-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .service-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem 1rem;
+            text-align: center;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .service-item:hover {
+            border-color: var(--brand-primary);
+            background: var(--brand-light);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.12);
+        }
+
+        .service-icon {
+            font-size: 2rem;
+        }
+
+        .service-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+        }
+
+        /* Section header */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.85rem;
+        }
+
+        .section-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .section-link {
+            font-size: 0.8rem;
+            color: var(--brand-primary);
+            font-weight: 600;
+        }
+
+        /* Reminders */
+        .reminder-item {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .reminder-item:last-child {
+            border-bottom: none;
+        }
+
+        .reminder-icon {
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .reminder-text {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .reminder-text strong {
+            color: var(--text-primary);
+            display: block;
+        }
+
+        /* Recent service */
+        .history-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 600px) {
+            .hero-banner {
+                padding: 1.25rem 1rem;
+            }
+
+            .service-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .action-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .service-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .action-btn {
+                padding: 1rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="#main-content" class="skip-nav">ข้ามไปยังเนื้อหาหลัก</a>
+
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a href="index.html" class="navbar-brand">
+                🔧 HelpMeCar
+            </a>
+
+            <button class="navbar-toggle" id="navToggle" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </button>
+
+            <ul class="navbar-menu" id="navMenu">
+                <li><a href="index.html" class="navbar-link active">หน้าหลัก</a></li>
+                <li><a href="pages/vehicles.html" class="navbar-link">รถของฉัน</a></li>
+                <li><a href="pages/history.html" class="navbar-link">ประวัติซ่อม</a></li>
+                <li><a href="pages/booking.html" class="navbar-link">จองซ่อม</a></li>
+                <li class="navbar-divider"></li>
+                <li><a href="pages/mechanics.html" class="navbar-link">ค้นหาช่าง</a></li>
+                <li><a href="pages/store.html" class="navbar-link">ร้านอะไหล่</a></li>
+                <li><a href="pages/insurance-rental.html" class="navbar-link">ประกัน/พรบ</a></li>
+                <li><a href="pages/consultation.html" class="navbar-link">AI ปรึกษา</a></li>
+
+                <li class="navbar-actions">
+                    <a href="pages/mechanic-dashboard.html" class="btn-nav-cta">🔧 โหมดช่าง</a>
+                    <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle dark mode">
+                        <span id="themeIcon">🌙</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main id="main-content" class="container section">
+
+        <div class="hero-banner">
+            <div>
+                <p class="hero-title">สวัสดีคุณ <span id="userName">ผู้ใช้</span> 👋</p>
+                <p class="hero-subtitle">ยินดีต้อนรับสู่ HelpMeCar — บริการซ่อมรถออนไลน์ 24/7</p>
+                <div
+                    style="margin-top: 0.75rem; display: inline-flex; align-items: center; gap: 0.35rem; background: rgba(255,255,255,0.15); padding: 0.3rem 0.75rem; border-radius: 99px; font-size: 0.75rem; color: white;">
+                    🔒 ข้อมูลของคุณปลอดภัยและเข้ารหัสแล้ว
+                </div>
+            </div>
+        </div>
+
+        <div class="action-row">
+            <a href="pages/booking.html?type=emergency" class="action-btn action-emergency">
+                <span class="action-icon">🚨</span>
+                <span>เรียกช่างฉุกเฉิน</span>
+                <span class="action-sub">ช่างถึงใน 30-60 นาที</span>
+            </a>
+            <a href="tel:02999888" class="action-btn action-call">
+                <span class="action-icon">📞</span>
+                <span>คอลเซ็นเตอร์</span>
+                <span class="action-sub">02-999-888 ตลอด 24 ชม.</span>
+            </a>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">🚗 รถของฉัน</h3>
+                <div id="vehicleSelectorContainer"></div>
+            </div>
+            <div class="card-body" id="vehicleInfo">
+                <div class="vehicle-info-row mb-3">
+                    <div>
+                        <h4 id="vehicleName" style="margin-bottom: 0.1rem;">กำลังโหลด...</h4>
+                        <p class="text-muted" id="vehiclePlate" style="font-size: 0.85rem; margin: 0;">—</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <p class="text-muted" style="font-size: 0.75rem; margin-bottom: 0.1rem;">เลขไมล์</p>
+                        <strong id="vehicleMileage" style="font-size: 1.1rem;">—</strong>
+                    </div>
+                </div>
+                <div>
+                    <div
+                        style="display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 0.35rem;">
+                        <span class="text-muted">ถึงซ่อมบำรุงครั้งถัดไป</span>
+                        <span style="color: var(--brand-primary); font-weight: 600;" id="mileageRemaining">—</span>
+                    </div>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" id="mileageProgress" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-outline btn-sm" onclick="viewVehicleDetails()">ดูรายละเอียด</button>
+                <button class="btn btn-outline btn-sm" onclick="scheduleService()">นัดซ่อมบำรุง</button>
+            </div>
+        </div>
+
+        <div class="section-header">
+            <h3 class="section-title">บริการของเรา</h3>
+        </div>
+        <div class="service-grid mb-4">
+            <a href="pages/mechanics.html" class="service-item">
+                <span class="service-icon">🔧</span>
+                <span class="service-label">หาช่างซ่อม</span>
+            </a>
+            <a href="pages/booking.html" class="service-item">
+                <span class="service-icon">📅</span>
+                <span class="service-label">จองซ่อม</span>
+            </a>
+            <a href="pages/store.html" class="service-item">
+                <span class="service-icon">🛒</span>
+                <span class="service-label">ร้านอะไหล่</span>
+            </a>
+            <a href="pages/insurance-rental.html" class="service-item">
+                <span class="service-icon">🛡️</span>
+                <span class="service-label">ประกัน / พรบ</span>
+            </a>
+            <a href="pages/insurance-rental.html#rental" class="service-item">
+                <span class="service-icon">🚗</span>
+                <span class="service-label">เช่ารถ</span>
+            </a>
+            <a href="pages/consultation.html" class="service-item">
+                <span class="service-icon">💬</span>
+                <span class="service-label">AI ปรึกษา</span>
+            </a>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">⏰ แจ้งเตือนบำรุงรักษา</h3>
+            </div>
+            <div class="card-body" id="reminders">
+                <p class="text-muted" style="text-align: center; padding: 1rem 0; margin: 0;">กำลังโหลด...</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">📜 การซ่อมล่าสุด</h3>
+                <a href="pages/history.html" class="section-link">ดูทั้งหมด →</a>
+            </div>
+            <div class="card-body" id="recentServices">
+                <p class="text-muted" style="text-align: center; padding: 1rem 0; margin: 0;">กำลังโหลด...</p>
+            </div>
+        </div>
+
+    </main>
+
+    <nav class="mobile-bottom-nav">
+        <a href="index.html" class="bottom-nav-item active">
+            <span class="bottom-nav-icon">🏠</span>
+            <span class="bottom-nav-label">หน้าหลัก</span>
+        </a>
+        <a href="pages/vehicles.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon">🚗</span>
+            <span class="bottom-nav-label">รถของฉัน</span>
+        </a>
+        <a href="pages/booking.html" class="bottom-nav-item">
+            <span class="bottom-nav-icon">📅</span>
+            <span class="bottom-nav-label">จองซ่อม</span>
+        </a>
+        <button class="bottom-nav-item" id="mobileMenuBtn" aria-label="Open menu" >
+            <span class="bottom-nav-icon">🍔</span>
+            <span class="bottom-nav-label">เมนู</span>
+        </button>
+    </nav>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/app.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
