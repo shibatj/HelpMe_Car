@@ -9,7 +9,57 @@
     <link rel="stylesheet" href="../css/style.css">
 </head>
 
+<style>
+    /* Floating Call Button */
+        .floating-call-btn {
+            position: fixed;
+            bottom: 90px; /* ตั้งค่าเผื่อความสูงของ Mobile Bottom Nav */
+            right: 20px;
+            background: linear-gradient(135deg, #10B981, #059669); /* สีเขียวสื่อถึงการโทร/พร้อมให้บริการ */
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            z-index: 1000;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: pulse 2s infinite; /* เอฟเฟกต์กระเพื่อม */
+        }
+
+        .floating-call-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+        }
+
+        /* เอฟเฟกต์ Animation กระเพื่อม */
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(16, 185, 129, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        /* ปรับตำแหน่งสำหรับหน้าจอใหญ่ที่ไม่มี Bottom Nav */
+        @media (min-width: 601px) {
+            .floating-call-btn {
+                bottom: 30px;
+                right: 30px;
+            }
+        }
+</style>
+
 <body>
+    <!-- Navigation Bar -->
     <nav class="navbar">
         <div class="navbar-container">
             <a href="../index.html" class="navbar-brand">
@@ -42,9 +92,11 @@
         </div>
     </nav>
 
+    <!-- Main Content -->
     <main class="container section">
         <h1 class="mb-3">🛒 ร้านอะไหล่</h1>
 
+        <!-- My Garage Filter (Prominent) -->
         <div class="card mb-3" style="background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%); color: white;">
             <div class="card-body">
                 <div class="flex-between">
@@ -57,13 +109,15 @@
                     <div>
                         <label class="form-check" style="cursor: pointer;">
                             <input type="checkbox" id="compatibleOnlyFilter" class="form-check-input" checked>
-                            <span style="color: white; font-weight: 600; font-size: 1.05rem;">แสดงเฉพาะอะไหล่ที่เข้ากับรถของฉัน</span>
+                            <span
+                                style="color: white; font-weight: 600; font-size: 1.05rem;">แสดงเฉพาะอะไหล่ที่เข้ากับรถของฉัน</span>
                         </label>
                     </div>
                 </div>
             </div>
         </div>
 
+        <!-- Filter Bar -->
         <div class="filter-bar">
             <div class="search-box">
                 <span class="search-icon">🔍</span>
@@ -93,13 +147,17 @@
             </button>
         </div>
 
+        <!-- Results Count -->
         <p class="text-muted mb-3">
             พบ <strong id="resultsCount">0</strong> รายการ
         </p>
 
+        <!-- Parts Grid -->
         <div id="partsGrid" class="grid grid-4">
-            </div>
+            <!-- Parts will be populated here -->
+        </div>
 
+        <!-- No Results Message -->
         <div id="noResults" class="text-center d-none" style="padding: 3rem 0;">
             <div style="font-size: 4rem; margin-bottom: 1rem;">📦</div>
             <h3 class="text-muted">ไม่พบสินค้าที่ตรงกับเงื่อนไข</h3>
@@ -107,6 +165,7 @@
         </div>
     </main>
 
+    <!-- Mobile Bottom Navigation -->
     <nav class="mobile-bottom-nav">
         <a href="../index.html" class="bottom-nav-item">
             <span class="bottom-nav-icon">🏠</span>
@@ -126,13 +185,16 @@
         </button>
     </nav>
 
+    <!-- Shopping Cart Modal -->
     <div id="cartModal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
                 <h3>🛒 ตะกร้าสินค้า</h3>
                 <button class="modal-close" onclick="modal.close('cartModal')">×</button>
             </div>
-            <div class="modal-body" id="cartItems"></div>
+            <div class="modal-body" id="cartItems">
+                <!-- Cart items will be populated here -->
+            </div>
             <div class="modal-footer flex-between">
                 <div>
                     <strong>รวมทั้งหมด:</strong>
@@ -145,26 +207,13 @@
             </div>
         </div>
     </div>
+    <a href="tel:02999888" class="floating-call-btn" aria-label="โทรหาคอลเซ็นเตอร์">
+        📞
+    </a>
 
-    <div id="partModal" class="modal">
-        <div class="modal-content" style="max-width: 500px;">
-            <div class="modal-header">
-                <h3>เพิ่มสินค้าใหม่</h3>
-                <button class="modal-close" onclick="modal.close('partModal')">×</button>
-            </div>
-            <div class="modal-body">
-                <form id="partForm">
-                    <div class="form-group mb-3">
-                        <label for="partImage" class="form-label">รูปสินค้า</label>
-                        <input type="file" id="partImage" class="form-control" accept="image/*" style="background: white; color: black;">
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Scripts -->
     <script src="../js/app.js"></script>
     <script src="../js/store.js"></script>
 </body>
+
 </html>

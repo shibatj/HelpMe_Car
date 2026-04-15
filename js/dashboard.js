@@ -1,32 +1,42 @@
 // ========================================
-// Dashboard Functionality (Supabase 100%)
+// Dashboard Functionality
 // ========================================
 
 document.addEventListener('DOMContentLoaded', () => {
-    // รอให้ appState โหลดข้อมูลผู้ใช้และรถให้เสร็จก่อน
-    const checkLogin = setInterval(() => {
-        if (appState && appState.isAuthenticated) {
-            clearInterval(checkLogin);
-            initDashboard();
-        }
-    }, 100);
+    if (!appState.isAuthenticated) {
+        // Redirect to login if not authenticated (in production)
+        // For now, we auto-login in app.js
+    }
 
-    setTimeout(() => { clearInterval(checkLogin); initDashboard(); }, 2000);
+    // Populate user information
+    populateUserInfo();
+
+    // Populate vehicle information
+    populateVehicleInfo();
+
+    // Generate maintenance reminders
+    generateReminders();
+
+    // Show recent service history
+    populateRecentServices();
 });
 
-function initDashboard() {
-    populateUserInfo();
-    populateVehicleInfo();
-    generateReminders();
-    populateRecentServices();
-}
+// ========================================
+// Populate User Info
+// ========================================
 
 function populateUserInfo() {
     if (appState.currentUser) {
         const userNameEl = document.getElementById('userName');
-        if (userNameEl) userNameEl.textContent = appState.currentUser.name;
+        if (userNameEl) {
+            userNameEl.textContent = appState.currentUser.name;
+        }
     }
 }
+
+// ========================================
+// Populate Vehicle Info
+// ========================================
 
 function populateVehicleInfo() {
     const vehicle = appState.currentVehicle;
@@ -35,40 +45,58 @@ function populateVehicleInfo() {
         document.getElementById('vehicleInfo').innerHTML = `
       <p class="text-muted text-center">ไม่พบข้อมูลรถยนต์</p>
       <div class="text-center mt-2">
-        <a href="pages/vehicles.html" class="btn btn-primary">เพิ่มรถยนต์</a>
-      </div>`;
+        <button class="btn btn-primary" onclick="alert('ฟีเจอร์เพิ่มรถยนต์จะพัฒนาเร็วๆ นี้')">เพิ่มรถยนต์</button>
+      </div>
+    `;
         return;
     }
 
+    // Render vehicle selector if multiple vehicles
     const selectorContainer = document.getElementById('vehicleSelectorContainer');
     if (selectorContainer) {
-        selectorContainer.innerHTML = appState.renderVehicleSelector();
+        const selectorHTML = appState.renderVehicleSelector();
+        if (selectorHTML) {
+            selectorContainer.innerHTML = selectorHTML;
+        }
     }
 
+    // Update vehicle name
     document.getElementById('vehicleName').textContent = `${vehicle.make} ${vehicle.model} (${vehicle.year})`;
-    document.getElementById('vehiclePlate').textContent = `ทะเบียน: ${vehicle.license_plate}`;
-    
-    const currentMileage = vehicle.current_mileage || 0;
-    document.getElementById('vehicleMileage').textContent = `${utils.formatNumber(currentMileage)} กม.`;
 
-    const nextDue = vehicle.next_service_due || (currentMileage + 5000);
-    const remaining = nextDue - currentMileage;
-    const progress = ((currentMileage / nextDue) * 100).toFixed(1);
+    // Update license plate
+    document.getElementById('vehiclePlate').textContent = `ทะเบียน: ${vehicle.licensePlate}`;
+
+    // Update current mileage
+    document.getElementById('vehicleMileage').textContent = `${utils.formatNumber(vehicle.mileage)} กม.`;
+
+    // Calculate mileage remaining until next service
+    const remaining = vehicle.nextServiceDue - vehicle.mileage;
+    const progress = ((vehicle.mileage / vehicle.nextServiceDue) * 100).toFixed(1);
 
     document.getElementById('mileageRemaining').textContent = `${utils.formatNumber(remaining)} กม.`;
-    document.getElementById('mileageProgress').style.width = `${Math.min(progress, 100)}%`;
+    document.getElementById('mileageProgress').style.width = `${progress}%`;
 
+    // Change color based on urgency
     const progressBar = document.getElementById('mileageProgress');
-    if (remaining < 500) progressBar.style.background = 'var(--danger)';
-    else if (remaining < 2000) progressBar.style.background = 'var(--warning)';
-    else progressBar.style.background = 'var(--steel-blue)';
+    if (remaining < 500) {
+        progressBar.style.background = 'var(--danger)';
+    } else if (remaining < 2000) {
+        progressBar.style.background = 'var(--warning)';
+    } else {
+        progressBar.style.background = 'var(--steel-blue)';
+    }
 }
 
+// Make loadDashboardData available globally for vehicle switching
 window.loadDashboardData = function () {
     populateVehicleInfo();
     generateReminders();
     populateRecentServices();
 };
+
+// ========================================
+// Generate Maintenance Reminders
+// ========================================
 
 function generateReminders() {
     const vehicle = appState.currentVehicle;
@@ -80,80 +108,161 @@ function generateReminders() {
     }
 
     const reminders = [];
-    const currentMileage = vehicle.current_mileage || 0;
-    const nextDue = vehicle.next_service_due || (currentMileage + 5000);
-    const mileageRemaining = nextDue - currentMileage;
 
+    // Calculate days since last service
+    const lastServiceDate = new Date(vehicle.lastServiceDate);
+    const today = new Date();
+    const daysSinceService = Math.floor((today - lastServiceDate) / (1000 * 60 * 60 * 24));
+
+    // Mileage-based reminder
+    const mileageRemaining = vehicle.nextServiceDue - vehicle.mileage;
     if (mileageRemaining < 500) {
-        reminders.push({ type: 'urgent', icon: '⚠️', title: 'ใกล้ถึงกำหนดซ่อมบำรุงด่วน!', description: `เหลืออีก ${utils.formatNumber(mileageRemaining)} กม.`, action: 'นัดหมายเลย' });
+        reminders.push({
+            type: 'urgent',
+            icon: '⚠️',
+            title: 'เปลี่ยนถ่ายน้ำมันเครื่องด่วน!',
+            description: `เหลืออีก ${utils.formatNumber(mileageRemaining)} กม.`,
+            action: 'นัดหมายเลย'
+        });
     } else if (mileageRemaining < 2000) {
-        reminders.push({ type: 'warning', icon: '🔔', title: 'เตรียมตัวซ่อมบำรุงเร็วๆ นี้', description: `เหลืออีก ${utils.formatNumber(mileageRemaining)} กม.`, action: 'นัดหมาย' });
+        reminders.push({
+            type: 'warning',
+            icon: '🔔',
+            title: 'เปลี่ยนถ่ายน้ำมันเครื่องเร็วๆ นี้',
+            description: `เหลืออีก ${utils.formatNumber(mileageRemaining)} กม.`,
+            action: 'นัดหมาย'
+        });
     }
 
+    // Time-based reminder (every 6 months / 180 days)
+    if (daysSinceService > 150 && daysSinceService < 180) {
+        reminders.push({
+            type: 'info',
+            icon: 'ℹ️',
+            title: 'ตรวจเช็คสภาพรถตามกำหนด',
+            description: `ผ่านมา ${daysSinceService} วันแล้ว (แนะนำ 180 วัน)`,
+            action: 'ดูรายละเอียด'
+        });
+    } else if (daysSinceService >= 180) {
+        reminders.push({
+            type: 'warning',
+            icon: '⏰',
+            title: 'ถึงเวลาตรวจเช็คสภาพรถแล้ว',
+            description: `ผ่านมา ${daysSinceService} วัน (เกินกำหนด)`,
+            action: 'นัดหมายเลย'
+        });
+    }
+
+    // General maintenance tips
     if (reminders.length === 0) {
-        reminders.push({ type: 'success', icon: '✅', title: 'รถของคุณอยู่ในสภาพดี', description: 'ไม่มีการแจ้งเตือนในขณะนี้', action: null });
+        reminders.push({
+            type: 'success',
+            icon: '✅',
+            title: 'รถของคุณอยู่ในสภาพดี',
+            description: 'ไม่มีการแจ้งเตือนในขณะนี้',
+            action: null
+        });
     }
 
-    remindersContainer.innerHTML = reminders.map(r => `
-      <div class="card mb-2" style="border-left: 4px solid var(--${r.type === 'urgent' ? 'danger' : r.type === 'warning' ? 'warning' : 'success'});">
+    // Render reminders
+    let html = '';
+    reminders.forEach(reminder => {
+        const badgeClass = reminder.type === 'urgent' ? 'badge-danger' :
+            reminder.type === 'warning' ? 'badge-warning' :
+                reminder.type === 'info' ? 'badge-info' : 'badge-success';
+
+        html += `
+      <div class="card mb-2" style="border-left: 4px solid var(--${reminder.type === 'urgent' ? 'danger' : reminder.type === 'warning' ? 'warning' : reminder.type === 'info' ? 'info' : 'success'});">
         <div class="card-body" style="padding: 1rem;">
           <div class="flex-between">
             <div>
-              <span style="font-size: 1.5rem; margin-right: 0.5rem;">${r.icon}</span>
-              <strong>${r.title}</strong>
-              <p class="text-muted mt-1 mb-0">${r.description}</p>
+              <span style="font-size: 1.5rem; margin-right: 0.5rem;">${reminder.icon}</span>
+              <strong>${reminder.title}</strong>
+              <p class="text-muted mt-1 mb-0">${reminder.description}</p>
             </div>
-            ${r.action ? `<a href="pages/booking.html" class="btn btn-sm btn-primary">${r.action}</a>` : ''}
+            ${reminder.action ? `<button class="btn btn-sm btn-primary" onclick="scheduleService()">${reminder.action}</button>` : ''}
           </div>
         </div>
       </div>
-    `).join('');
+    `;
+    });
+
+    remindersContainer.innerHTML = html;
 }
 
-async function populateRecentServices() {
+// ========================================
+// Populate Recent Services
+// ========================================
+
+function populateRecentServices() {
     const vehicle = appState.currentVehicle;
-    const container = document.getElementById('recentServices');
+    const recentServicesContainer = document.getElementById('recentServices');
 
     if (!vehicle) {
-        container.innerHTML = '<p class="text-muted">ไม่มีประวัติการซ่อม</p>';
+        recentServicesContainer.innerHTML = '<p class="text-muted">ไม่มีประวัติการซ่อม</p>';
         return;
     }
 
-    try {
-        // ดึงประวัติการซ่อมจากตาราง maintenance_logs
-        const { data: logs, error } = await window.supabaseClient
-            .from('maintenance_logs')
-            .select('*')
-            .eq('vehicle_id', vehicle.id)
-            .order('service_date', { ascending: false })
-            .limit(3);
+    // Get recent maintenance logs for this vehicle
+    const logs = mockData.maintenanceLogs
+        .filter(log => log.vehicleId === vehicle.vehicleId)
+        .sort((a, b) => new Date(b.serviceDate) - new Date(a.serviceDate))
+        .slice(0, 3); // Show only 3 most recent
 
-        if (error) throw error;
+    if (logs.length === 0) {
+        recentServicesContainer.innerHTML = '<p class="text-muted">ยังไม่มีประวัติการซ่อม</p>';
+        return;
+    }
 
-        if (!logs || logs.length === 0) {
-            container.innerHTML = '<p class="text-muted" style="text-align:center;">ยังไม่มีประวัติการซ่อม</p>';
-            return;
-        }
+    let html = '';
+    logs.forEach(log => {
+        const mechanic = mockData.mechanics.find(m => m.mechanicId === log.mechanicId);
 
-        container.innerHTML = logs.map(log => `
-          <div class="card mb-2" style="background: var(--bg-light); box-shadow: none;">
-            <div class="card-body" style="padding: 1rem;">
-              <div class="flex-between mb-2">
-                <div>
-                  <strong>${log.service_type}</strong>
-                </div>
-                <div class="text-right">
-                  <p class="text-muted mb-0">${utils.formatDate(log.service_date)}</p>
-                  <strong class="text-primary">${utils.formatCurrency(log.total_cost || 0)}</strong>
-                </div>
-              </div>
-              <p class="text-muted" style="font-size: 0.875rem; margin: 0;">เลขไมล์: ${utils.formatNumber(log.mileage_at_service || 0)} กม.</p>
+        html += `
+      <div class="card mb-2" style="background: var(--bg-light); box-shadow: none;">
+        <div class="card-body" style="padding: 1rem;">
+          <div class="flex-between mb-2">
+            <div>
+              <strong>${log.serviceType}</strong>
+              <p class="text-muted mt-1 mb-0">โดย: ${mechanic ? mechanic.name : 'ไม่ทราบ'}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-muted mb-0">${utils.formatDate(log.serviceDate)}</p>
+              <strong class="text-primary">${utils.formatCurrency(log.totalCost)}</strong>
             </div>
           </div>
-        `).join('');
+          <p class="text-muted" style="font-size: 0.875rem; margin: 0;">เลขไมล์: ${utils.formatNumber(log.mileageAtService)} กม.</p>
+        </div>
+      </div>
+    `;
+    });
 
-    } catch (err) {
-        console.error('Error fetching logs:', err);
-        container.innerHTML = '<p class="text-danger">ดึงข้อมูลล้มเหลว</p>';
+    recentServicesContainer.innerHTML = html;
+}
+
+// ========================================
+// Action Functions
+// ========================================
+
+function viewVehicleDetails() {
+    const vehicle = appState.currentVehicle;
+    if (!vehicle) return;
+
+    alert(`รายละเอียดรถยนต์:\n\n` +
+        `ยี่ห้อ: ${vehicle.make}\n` +
+        `รุ่น: ${vehicle.model}\n` +
+        `ปี: ${vehicle.year}\n` +
+        `VIN: ${vehicle.vin}\n` +
+        `ทะเบียน: ${vehicle.licensePlate}\n` +
+        `เลขไมล์: ${utils.formatNumber(vehicle.mileage)} กม.\n` +
+        `ซ่อมล่าสุด: ${utils.formatDate(vehicle.lastServiceDate)}\n` +
+        `ซ่อมครั้งถัดไป: ${utils.formatNumber(vehicle.nextServiceDue)} กม.`
+    );
+}
+
+function scheduleService() {
+    // In production, this would redirect to booking page with type=scheduled
+    if (confirm('ต้องการนัดหมายช่างซ่อมบำรุงหรือไม่?')) {
+        window.location.href = 'booking.html?type=scheduled';
     }
 }

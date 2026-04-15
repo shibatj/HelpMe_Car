@@ -8,33 +8,244 @@
     <title>จองบริการ - HelpMeCar</title>
     <link rel="stylesheet" href="../css/style.css">
     <style>
-        .type-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 1.5rem; }
-        .type-option { border: 2px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; cursor: pointer; text-align: center; transition: all 0.2s ease; background: var(--bg-card); }
-        .type-option.selected-emergency { border-color: var(--danger); background: var(--danger-bg); }
-        .type-option.selected-scheduled { border-color: var(--brand-primary); background: var(--brand-light); }
-        .type-option input[type=radio] { display: none; }
-        .type-option .type-icon { font-size: 2rem; display: block; margin-bottom: 0.35rem; }
-        .type-option .type-label { font-weight: 700; font-size: 0.95rem; }
-        .type-option .type-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 0.2rem; }
-        .emergency-info { background: var(--danger-bg); border: 1.5px solid var(--danger); border-radius: var(--radius-lg); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
-        .emergency-info h4 { color: var(--danger); margin-bottom: 0.35rem; font-size: 0.95rem; }
-        .emergency-phone { display: inline-flex; align-items: center; gap: 0.5rem; background: white; border-radius: var(--radius-md); padding: 0.4rem 0.875rem; margin-top: 0.5rem; font-weight: 800; color: var(--danger); font-size: 1rem; }
-        [data-theme="dark"] .emergency-phone { background: rgba(0, 0, 0, 0.3); }
-        .rental-suggest { background: linear-gradient(135deg, #F0FDF4, #D1FAE5); border: 1.5px solid #10B981; border-radius: var(--radius-lg); padding: 0.875rem 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.875rem; }
-        .rental-suggest-icon { font-size: 1.75rem; flex-shrink: 0; }
-        .rental-suggest a { font-weight: 700; color: #059669; font-size: 0.85rem; text-decoration: underline; display: inline-block; margin-top: 0.15rem; }
-        .assign-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 1.5rem; }
-        .assign-box { background: var(--bg-card); border-radius: var(--radius-lg); padding: 2rem 2.5rem; text-align: center; max-width: 360px; width: 100%; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4); }
-        .assign-spinner { width: 56px; height: 56px; border: 5px solid var(--border); border-top-color: #DC2626; border-radius: 50%; animation: spin 0.9s linear infinite; margin: 0 auto 1rem; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .assign-step { font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem; min-height: 1.4rem; }
-        .assign-mechanic-found { background: linear-gradient(135deg, #F0FDF4, #D1FAE5); border: 2px solid #10B981; border-radius: var(--radius-md); padding: 1rem; margin-top: 1.25rem; display: none; }
-        .step-label { display: flex; align-items: center; gap: 0.5rem; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.5rem; }
-        .step-num { width: 20px; height: 20px; background: var(--brand-primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 800; flex-shrink: 0; }
+        /* Type selector */
+        .type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .type-option {
+            border: 2px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+            background: var(--bg-card);
+        }
+
+        .type-option.selected-emergency {
+            border-color: var(--danger);
+            background: var(--danger-bg);
+        }
+
+        .type-option.selected-scheduled {
+            border-color: var(--brand-primary);
+            background: var(--brand-light);
+        }
+
+        .type-option input[type=radio] {
+            display: none;
+        }
+
+        .type-option .type-icon {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.35rem;
+        }
+
+        .type-option .type-label {
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .type-option .type-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+        }
+
+        /* Emergency info box  */
+        .emergency-info {
+            background: var(--danger-bg);
+            border: 1.5px solid var(--danger);
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .emergency-info h4 {
+            color: var(--danger);
+            margin-bottom: 0.35rem;
+            font-size: 0.95rem;
+        }
+
+        .emergency-phone {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 0.4rem 0.875rem;
+            margin-top: 0.5rem;
+            font-weight: 800;
+            color: var(--danger);
+            font-size: 1rem;
+        }
+
+        [data-theme="dark"] .emergency-phone {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Rental suggestion banner */
+        .rental-suggest {
+            background: linear-gradient(135deg, #F0FDF4, #D1FAE5);
+            border: 1.5px solid #10B981;
+            border-radius: var(--radius-lg);
+            padding: 0.875rem 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+        }
+
+        .rental-suggest-icon {
+            font-size: 1.75rem;
+            flex-shrink: 0;
+        }
+
+        .rental-suggest a {
+            font-weight: 700;
+            color: #059669;
+            font-size: 0.85rem;
+            text-decoration: underline;
+            display: inline-block;
+            margin-top: 0.15rem;
+        }
+
+        /* Auto-assign overlay */
+        .assign-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            padding: 1.5rem;
+        }
+
+        .assign-box {
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            padding: 2rem 2.5rem;
+            text-align: center;
+            max-width: 360px;
+            width: 100%;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+        }
+
+        .assign-spinner {
+            width: 56px;
+            height: 56px;
+            border: 5px solid var(--border);
+            border-top-color: #DC2626;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .assign-step {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            min-height: 1.4rem;
+        }
+
+        .assign-mechanic-found {
+            background: linear-gradient(135deg, #F0FDF4, #D1FAE5);
+            border: 2px solid #10B981;
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-top: 1.25rem;
+            display: none;
+        }
+
+        /* Step indicator */
+        .step-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .step-num {
+            width: 20px;
+            height: 20px;
+            background: var(--brand-primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        /* Floating Call Button */
+        .floating-call-btn {
+            position: fixed;
+            bottom: 90px; /* ตั้งค่าเผื่อความสูงของ Mobile Bottom Nav */
+            right: 20px;
+            background: linear-gradient(135deg, #10B981, #059669); /* สีเขียวสื่อถึงการโทร/พร้อมให้บริการ */
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            z-index: 1000;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: pulse 2s infinite; /* เอฟเฟกต์กระเพื่อม */
+        }
+
+        .floating-call-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+        }
+
+        /* เอฟเฟกต์ Animation กระเพื่อม */
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(16, 185, 129, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        /* ปรับตำแหน่งสำหรับหน้าจอใหญ่ที่ไม่มี Bottom Nav */
+        @media (min-width: 601px) {
+            .floating-call-btn {
+                bottom: 30px;
+                right: 30px;
+            }
+        }
     </style>
 </head>
 
 <body>
+    <!-- Navbar -->
     <nav class="navbar">
         <div class="navbar-container">
             <a href="../index.html" class="navbar-brand">🔧 HelpMeCar</a>
@@ -62,11 +273,13 @@
     </nav>
 
     <main class="container section">
+        <!-- Page Header -->
         <div style="margin-bottom: 1.5rem;">
             <h1 id="pageTitle" style="font-size: 1.5rem; margin-bottom: 0.25rem;">📋 จองบริการซ่อมรถ</h1>
             <p class="text-muted" style="font-size: 0.875rem; margin: 0;">เลือกประเภทบริการและกรอกรายละเอียด</p>
         </div>
 
+        <!-- Step 1: Service Type -->
         <div class="step-label"><span class="step-num">1</span> เลือกประเภทบริการ</div>
         <div class="type-selector mb-4">
             <label class="type-option selected-emergency" id="emergencyCard">
@@ -84,6 +297,7 @@
             </label>
         </div>
 
+        <!-- Emergency Info (shown for emergency) -->
         <div id="emergencyInfoBox" class="emergency-info mb-4">
             <h4>🚨 ระบบจะจัดช่างให้อัตโนมัติ</h4>
             <p style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 0.25rem;">
@@ -92,6 +306,7 @@
             <a href="tel:02999888" class="emergency-phone"><span>📞</span> 02-999-888</a>
         </div>
 
+        <!-- Rental Suggestion (shown for emergency) -->
         <div id="rentalSuggestBox" class="rental-suggest mb-4">
             <div class="rental-suggest-icon">🚗</div>
             <div>
@@ -102,7 +317,10 @@
             </div>
         </div>
 
+        <!-- Booking Form -->
         <form id="bookingForm" onsubmit="handleBooking(event)">
+
+            <!-- Step 2: Vehicle -->
             <div class="step-label"><span class="step-num">2</span> เลือกรถยนต์</div>
             <div class="card mb-4">
                 <div class="card-body">
@@ -113,6 +331,7 @@
                 </div>
             </div>
 
+            <!-- Step 3: Problem -->
             <div class="step-label"><span class="step-num">3</span> อธิบายปัญหา</div>
             <div class="card mb-4">
                 <div class="card-body">
@@ -133,6 +352,7 @@
                 </div>
             </div>
 
+            <!-- Step 4: Date/Time (scheduled only) -->
             <div id="scheduleSection" class="d-none">
                 <div class="step-label"><span class="step-num">4</span> เลือกวันเวลา</div>
                 <div class="card mb-4">
@@ -151,6 +371,7 @@
                 </div>
             </div>
 
+            <!-- Step: Location -->
             <div class="step-label"><span class="step-num" id="locationStep">4</span> ตำแหน่งที่อยู่</div>
             <div class="card mb-4">
                 <div class="card-body">
@@ -165,6 +386,7 @@
                 </div>
             </div>
 
+            <!-- Step: Mechanic (scheduled only) -->
             <div id="mechanicSection" class="d-none">
                 <div class="step-label"><span class="step-num">5</span> เลือกช่างซ่อม</div>
                 <div class="card mb-4">
@@ -181,6 +403,7 @@
                 </div>
             </div>
 
+            <!-- Summary -->
             <div class="card mb-4" style="background: var(--bg-subtle); border: 1.5px solid var(--border-strong);">
                 <div class="card-body">
                     <h4 style="margin-bottom: 0.75rem; font-size: 0.9rem;">📋 สรุปการจอง</h4>
@@ -205,12 +428,14 @@
                 </div>
             </div>
 
+            <!-- Submit -->
             <button type="submit" class="btn btn-emergency btn-block btn-lg" id="submitBtn">
                 🚨 แจ้งเหตุฉุกเฉิน — ระบบจัดการให้
             </button>
         </form>
     </main>
 
+    <!-- Mobile Bottom Navigation -->
     <nav class="mobile-bottom-nav">
         <a href="../index.html" class="bottom-nav-item">
             <span class="bottom-nav-icon">🏠</span>
@@ -229,9 +454,231 @@
             <span class="bottom-nav-label">เมนู</span>
         </button>
     </nav>
+    <a href="tel:02999888" class="floating-call-btn" aria-label="โทรหาคอลเซ็นเตอร์">
+        📞
+    </a>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="../js/app.js"></script>
-    <script src="../js/booking.js"></script>
+    <script src="../js/imageOptimizer.js"></script>
+    <script>
+
+        let serviceType = 'emergency';
+        let uploadedImages = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            populateVehicleSelect();
+            populateMechanicSelect();
+            updateSummary();
+            updateServiceType('emergency');
+        });
+
+        function populateVehicleSelect() {
+            const select = document.getElementById('vehicleSelect');
+            const vehicles = mockData.vehicles.filter(v => v.ownerId === appState.currentUser.userId);
+            select.innerHTML = vehicles.map(v =>
+                `<option value="${v.vehicleId}">${v.make} ${v.model} (${v.year}) — ${v.licensePlate}</option>`
+            ).join('');
+            select.addEventListener('change', updateSummary);
+            updateSummary();
+        }
+
+        function populateMechanicSelect() {
+            const select = document.getElementById('mechanicSelect');
+            const mechanics = mockData.mechanics.filter(m => m.available);
+            const options = mechanics.map(m =>
+                `<option value="${m.mechanicId}">${m.name} — ${utils.formatCurrency(m.startingPrice)} (${m.rating}⭐)</option>`
+            ).join('');
+            select.innerHTML = '<option value="">ให้ระบบจับคู่อัตโนมัติ</option>' + options;
+        }
+
+        function updateServiceType(type) {
+            serviceType = type;
+            const scheduleSection = document.getElementById('scheduleSection');
+            const submitBtn = document.getElementById('submitBtn');
+            const emergencyCard = document.getElementById('emergencyCard');
+            const scheduledCard = document.getElementById('scheduledCard');
+            const mechanicSection = document.getElementById('mechanicSection');
+            const emergencyInfoBox = document.getElementById('emergencyInfoBox');
+            const locationStep = document.getElementById('locationStep');
+
+            if (type === 'emergency') {
+                scheduleSection.classList.add('d-none');
+                document.getElementById('scheduleDate').required = false;
+                document.getElementById('scheduleTime').required = false;
+                submitBtn.innerHTML = '🚨 แจ้งเหตุฉุกเฉิน — ระบบจัดการให้';
+                submitBtn.className = 'btn btn-emergency btn-block btn-lg';
+                emergencyCard.classList.add('selected-emergency');
+                emergencyCard.classList.remove('selected-scheduled');
+                scheduledCard.classList.remove('selected-emergency', 'selected-scheduled');
+                mechanicSection.classList.add('d-none');
+                emergencyInfoBox.classList.remove('d-none');
+                locationStep.textContent = '4';
+            } else {
+                scheduleSection.classList.remove('d-none');
+                document.getElementById('scheduleDate').required = true;
+                document.getElementById('scheduleTime').required = true;
+                submitBtn.innerHTML = '📅 ยืนยันการนัดหมาย';
+                submitBtn.className = 'btn btn-primary btn-block btn-lg';
+                scheduledCard.classList.add('selected-scheduled');
+                scheduledCard.classList.remove('selected-emergency');
+                emergencyCard.classList.remove('selected-emergency', 'selected-scheduled');
+                mechanicSection.classList.remove('d-none');
+                emergencyInfoBox.classList.add('d-none');
+                locationStep.textContent = '5';
+            }
+            updateSummary();
+        }
+
+        function updateSummary() {
+            document.getElementById('summaryType').textContent = serviceType === 'emergency' ? 'ฉุกเฉิน' : 'นัดหมายล่วงหน้า';
+            const vehicleSelect = document.getElementById('vehicleSelect');
+            const selectedVehicle = mockData.vehicles.find(v => v.vehicleId === vehicleSelect.value);
+            if (selectedVehicle) {
+                document.getElementById('summaryVehicle').textContent = `${selectedVehicle.make} ${selectedVehicle.model} (${selectedVehicle.year})`;
+            }
+            if (serviceType === 'scheduled') {
+                document.getElementById('summarySchedule').classList.remove('d-none');
+                const date = document.getElementById('scheduleDate').value;
+                const time = document.getElementById('scheduleTime').value;
+                if (date && time) {
+                    document.getElementById('summaryDateTime').textContent = `${date} เวลา ${time} น.`;
+                }
+            } else {
+                document.getElementById('summarySchedule').classList.add('d-none');
+            }
+        }
+
+        async function handleImageUpload(event) {
+            const files = event.target.files;
+            if (files.length === 0) return;
+            const preview = document.getElementById('uploadPreview');
+            preview.innerHTML = '<p class="text-muted">กำลังประมวลผล...</p>';
+            try {
+                const results = await imageOptimizer.optimizeMultiple(files, 'beforeAfter', (p) => {
+                    preview.innerHTML = `<p class="text-muted">กำลังประมวลผล ${p}%</p>`;
+                });
+                let html = '';
+                results.forEach((result) => {
+                    html += imageOptimizer.getPreviewHTML(result);
+                    if (result.success) uploadedImages.push(result);
+                });
+                preview.innerHTML = html;
+                if (uploadedImages.length > 0) utils.showNotification(`อัปโหลด ${uploadedImages.length} ไฟล์สำเร็จ`, 'success');
+            } catch (e) {
+                preview.innerHTML = '';
+            }
+        }
+
+        function getCurrentLocation() {
+            if (!navigator.geolocation) { utils.showNotification('เบราว์เซอร์ไม่รองรับ GPS', 'error'); return; }
+            utils.showNotification('กำลังค้นหาตำแหน่ง...', 'info');
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    document.getElementById('location').value = `GPS: ${latitude.toFixed(6)}, ${longitude.toFixed(6)}\n(กรุณาเพิ่มรายละเอียดที่อยู่)`;
+                    utils.showNotification('ดึงตำแหน่งสำเร็จ', 'success');
+                },
+                (error) => { utils.showNotification('ดึงตำแหน่งไม่ได้: ' + error.message, 'error'); }
+            );
+        }
+
+        function handleBooking(event) {
+            event.preventDefault();
+            const vehicleId = document.getElementById('vehicleSelect').value;
+            const mechanicId = serviceType === 'emergency' ? null : (document.getElementById('mechanicSelect').value || null);
+            const symptoms = document.getElementById('symptoms').value;
+            const location = document.getElementById('location').value;
+            const scheduleDate = serviceType === 'scheduled' ? document.getElementById('scheduleDate').value : null;
+            const scheduleTime = serviceType === 'scheduled' ? document.getElementById('scheduleTime').value : null;
+
+            const newJob = {
+                jobId: 'J' + String(mockData.jobs.length + 1).padStart(3, '0'),
+                customerId: appState.currentUser.userId,
+                customerName: appState.currentUser.name,
+                customerPhone: appState.currentUser.phone,
+                vehicleId, mechanicId, serviceType, symptoms, location,
+                locationGPS: null,
+                status: mechanicId ? 'accepted' : 'pending',
+                requestDate: new Date().toISOString(),
+                acceptedDate: mechanicId ? new Date().toISOString() : null,
+                completedDate: null,
+                scheduledDate: scheduleDate && scheduleTime ? `${scheduleDate}T${scheduleTime}:00` : null,
+                images: uploadedImages,
+                partsCost: null, laborCost: null, totalCost: null,
+                mechanicNotes: null, partsUsed: []
+            };
+            mockData.jobs.push(newJob);
+            localStorage.setItem('helpmecar_jobs', JSON.stringify(mockData.jobs));
+            if (serviceType === 'emergency') {
+                showAutoAssignOverlay(newJob.jobId);
+            } else {
+                utils.showNotification('กำลังส่งคำขอ...', 'info');
+                setTimeout(() => {
+                    utils.showNotification(`นัดหมายสำเร็จ (${newJob.jobId}) เราจะแจ้งเตือนก่อนถึงเวลา`, 'success');
+                    setTimeout(() => { window.location.href = '../index.html'; }, 2000);
+                }, 1000);
+            }
+        }
+
+        // Auto-assign overlay for emergency
+        function showAutoAssignOverlay(jobId) {
+            const overlay = document.createElement('div');
+            overlay.className = 'assign-overlay';
+            const mechanics = mockData.mechanics.filter(m => m.available);
+            const assigned = mechanics[Math.floor(Math.random() * mechanics.length)];
+            overlay.innerHTML = `
+                <div class="assign-box">
+                    <div class="assign-spinner" id="assignSpinner"></div>
+                    <h3 style="font-size: 1.1rem; margin-bottom: 0.35rem;">🚨 แจ้งเหตุฉุกเฉิน</h3>
+                    <p style="font-size: 0.875rem; color: var(--text-muted); margin: 0;">รหัส: <strong>${jobId}</strong></p>
+                    <p class="assign-step" id="assignStep">กำลังค้นหาช่างใกล้ที่สุด...</p>
+                    <div class="assign-mechanic-found" id="assignResult">
+                        <p style="font-size: 0.8rem; color: #065F46; margin-bottom: 0.35rem;">✅ พบช่างแล้ว!</p>
+                        <p style="font-weight: 800; font-size: 1rem; margin: 0;">${assigned ? assigned.name : 'ช่างใกล้ที่สุด'}</p>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.15rem;">
+                            ⭐ ${assigned ? assigned.rating : '4.8'} &nbsp;|&nbsp; ETA 30-45 นาที</p>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.5rem;">
+                            📞 คอลเซ็นเตอร์จะโทรยืนยันภายใน 5 นาที</p>
+                    </div>
+                    <div style="margin-top: 1rem;" id="assignActions" style="display:none;">
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                            🚗 ต้องการรถระหว่างรอซ่อม?
+                        </p>
+                        <div style="display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap;">
+                            <a href="insurance-rental.html#rental" class="btn btn-outline btn-sm">🚗 จองรถเช่า</a>
+                            <a href="../index.html" class="btn btn-primary btn-sm">กลับหน้าหลัก</a>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(overlay);
+
+            const steps = [
+                { ms: 1000, text: 'กำลังตรวจสอบช่างในบริเวณใกล้เคียง...' },
+                { ms: 2500, text: `พบช่างที่เหมาะสม — กำลังติดต่อประสานงาน...` },
+                { ms: 4000, text: null } // show result
+            ];
+            steps.forEach(({ ms, text }) => {
+                if (text) {
+                    setTimeout(() => {
+                        const el = document.getElementById('assignStep');
+                        if (el) el.textContent = text;
+                    }, ms);
+                } else {
+                    setTimeout(() => {
+                        const spinner = document.getElementById('assignSpinner');
+                        if (spinner) { spinner.style.borderTopColor = '#10B981'; }
+                        const step = document.getElementById('assignStep');
+                        if (step) step.textContent = 'จัดสรรช่างสำเร็จ!';
+                        const result = document.getElementById('assignResult');
+                        if (result) result.style.display = 'block';
+                        const actions = document.getElementById('assignActions');
+                        if (actions) actions.removeAttribute('style');
+                    }, ms);
+                }
+            });
+        }
+    </script>
 </body>
+
 </html>

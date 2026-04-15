@@ -1,139 +1,106 @@
 // ========================================
-// My Vehicles - Vehicle Management (รองรับรูปภาพ)
+// My Vehicles - Vehicle Management
 // ========================================
 
-let localVehicles = [];
-
 document.addEventListener('DOMContentLoaded', () => {
-    navSystem.setActiveLink('vehicles.html');
+    navigation.setActiveLink('vehicles.html');
     modal.setupCloseOnOutsideClick('vehicleModal');
-    
-    // รอให้ appState ล็อกอินให้เสร็จก่อน ค่อยดึงข้อมูลรถ
-    const checkLogin = setInterval(() => {
-        if (appState && appState.isAuthenticated) {
-            clearInterval(checkLogin);
-            loadVehicles();
-        }
-    }, 100);
-
-    // กันเหนียว ถ้ารอนานเกิน 2 วินาทีให้บังคับดึงข้อมูลเลย
-    setTimeout(() => { clearInterval(checkLogin); loadVehicles(); }, 2000);
+    loadVehicles();
 });
 
 // ========================================
-// Load and Render Vehicles 
+// Load and Render Vehicles
 // ========================================
-async function loadVehicles() {
+
+function loadVehicles() {
+    const vehicles = appState.getUserVehicles();
     const grid = document.getElementById('vehiclesGrid');
     const emptyState = document.getElementById('emptyState');
-    const userId = appState.currentUser ? appState.currentUser.userId : 'U001';
 
-    try {
-        const { data: vehicles, error } = await window.supabaseClient
-            .from('vehicles')
-            .select('*')
-            .eq('owner_id', userId);
+    if (vehicles.length === 0) {
+        grid.classList.add('d-none');
+        emptyState.classList.remove('d-none');
+        return;
+    }
 
-        if (error) throw error;
+    grid.classList.remove('d-none');
+    emptyState.classList.add('d-none');
 
-        localVehicles = vehicles || [];
+    grid.innerHTML = vehicles.map(vehicle => {
+        const isCurrent = appState.currentVehicle && vehicle.vehicleId === appState.currentVehicle.vehicleId;
+        const mileageRemaining = vehicle.nextServiceDue - vehicle.mileage;
+        const needsService = mileageRemaining < 2000;
 
-        if (localVehicles.length === 0) {
-            grid.classList.add('d-none');
-            emptyState.classList.remove('d-none');
-            return;
-        }
-
-        grid.classList.remove('d-none');
-        emptyState.classList.add('d-none');
-
-        const currentSelectedId = localStorage.getItem('helpmecar_selected_vehicle');
-
-        grid.innerHTML = localVehicles.map(vehicle => {
-            const isCurrent = currentSelectedId === vehicle.id;
-            const currentMileage = vehicle.current_mileage || 0;
-            const nextDue = vehicle.next_service_due || (currentMileage + 5000);
-            const mileageRemaining = nextDue - currentMileage;
-            const needsService = mileageRemaining < 2000;
-            const lastServiceText = vehicle.last_service_date ? utils.formatDate(vehicle.last_service_date) : '-';
-
-            // เช็คว่ามีรูปรถไหม ถ้ามีโชว์รูป ถ้าไม่มีโชว์ไอคอนรถ
-            const imageHtml = vehicle.image_url 
-                ? `<img src="${vehicle.image_url}" alt="Vehicle" style="width: 100%; height: 160px; object-fit: cover; border-radius: var(--radius-md); margin-bottom: 1rem;">`
-                : `<div style="font-size: 3rem; text-align: center; margin-bottom: 0.75rem; background: var(--bg-grey); padding: 2rem; border-radius: var(--radius-md);">🚗</div>`;
-
-            return `
-                <div class="card" style="${isCurrent ? 'border: 3px solid var(--primary-blue);' : ''}">
-                    <div class="card-body">
-                        ${isCurrent ? '<span class="badge badge-primary" style="position: absolute; top: 1rem; right: 1rem; z-index: 2;">✓ รถปัจจุบัน</span>' : ''}
-                        
-                        ${imageHtml}
-                        
-                        <h3 class="mb-1" style="text-align: center; font-size: 1.25rem;">${vehicle.make} ${vehicle.model}</h3>
-                        <p class="text-muted text-center mb-3" style="font-size: 0.9rem;">${vehicle.year} • ${vehicle.license_plate}</p>
-                        
-                        <div class="mb-3" style="background: var(--bg-light); padding: 0.875rem; border-radius: var(--radius-md);">
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.625rem; font-size: 0.9rem;">
-                                <span class="text-muted">📍 เลขไมล์:</span>
-                                <strong>${utils.formatNumber(currentMileage)} กม.</strong>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.625rem; font-size: 0.9rem;">
-                                <span class="text-muted">🔧 ซ่อมล่าสุด:</span>
-                                <strong>${lastServiceText}</strong>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
-                                <span class="text-muted">⚙️ ซ่อมครั้งถัดไป:</span>
-                                <strong class="${needsService ? 'text-danger' : ''}">${utils.formatNumber(nextDue)} กม.</strong>
-                            </div>
+        return `
+            <div class="card" style="${isCurrent ? 'border: 3px solid var(--primary-blue);' : ''}">
+                <div class="card-body">
+                    ${isCurrent ? '<span class="badge badge-primary" style="position: absolute; top: 1rem; right: 1rem;">✓ รถปัจจุบัน</span>' : ''}
+                    
+                    <!-- Vehicle Icon -->
+                    <div style="font-size: 3rem; text-align: center; margin-bottom: 0.75rem;">🚗</div>
+                    
+                    <!-- Vehicle Info -->
+                    <h3 class="mb-1" style="text-align: center; font-size: 1.25rem;">${vehicle.make} ${vehicle.model}</h3>
+                    <p class="text-muted text-center mb-3" style="font-size: 0.9rem;">${vehicle.year} • ${vehicle.licensePlate}</p>
+                    
+                    <!-- Stats -->
+                    <div class="mb-3" style="background: var(--bg-light); padding: 0.875rem; border-radius: var(--radius-md);">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.625rem; font-size: 0.9rem;">
+                            <span class="text-muted">📍 เลขไมล์:</span>
+                            <strong>${utils.formatNumber(vehicle.mileage)} กม.</strong>
                         </div>
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 0.625rem; font-size: 0.9rem;">
+                            <span class="text-muted">🔧 ซ่อมล่าสุด:</span>
+                            <strong>${utils.formatDate(vehicle.lastServiceDate)}</strong>
+                        </div>
+                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                            <span class="text-muted">⚙️ ซ่อมครั้งถัดไป:</span>
+                            <strong class="${needsService ? 'text-danger' : ''}">${utils.formatNumber(vehicle.nextServiceDue)} กม.</strong>
+                        </div>
+                    </div>
 
-                        ${needsService ? `
-                            <div class="alert alert-warning" style="padding: 0.625rem; margin-bottom: 1rem; font-size: 0.875rem;">
-                                ⚠️ ใกล้ถึงเวลาบำรุงรักษา (เหลือ ${utils.formatNumber(mileageRemaining)} กม.)
-                            </div>
+                    ${needsService ? `
+                        <div class="alert alert-warning" style="padding: 0.625rem; margin-bottom: 1rem; font-size: 0.875rem;">
+                            ⚠️ ใกล้ถึงเวลาบำรุงรักษา (เหลือ ${utils.formatNumber(mileageRemaining)} กม.)
+                        </div>
+                    ` : ''}
+                    
+                    <!-- Actions - Mobile Optimized -->
+                    <div class="vehicle-actions" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        ${!isCurrent ? `
+                            <button class="btn btn-outline" onclick="selectVehicle('${vehicle.vehicleId}')" style="width: 100%; padding: 0.875rem; font-size: 1rem;">
+                                ✓ เลือกรถนี้
+                            </button>
                         ` : ''}
-                        
-                        <div class="vehicle-actions" style="display: flex; flex-direction: column; gap: 0.75rem;">
-                            ${!isCurrent ? `
-                                <button class="btn btn-outline" onclick="selectVehicle('${vehicle.id}')" style="width: 100%; padding: 0.875rem; font-size: 1rem;">
-                                    ✓ เลือกรถนี้
-                                </button>
-                            ` : ''}
-                            <div style="display: flex; gap: 0.75rem;">
-                                <button class="btn btn-primary" onclick="openEditVehicleModal('${vehicle.id}')" style="flex: 1; padding: 0.875rem; font-size: 1rem;">
-                                    ✏️ แก้ไข
-                                </button>
-                                <button class="btn" style="background: var(--danger); color: white; padding: 0.875rem 1.25rem; font-size: 1rem;" onclick="deleteVehicle('${vehicle.id}')">
-                                    🗑️ ลบ
-                                </button>
-                            </div>
+                        <div style="display: flex; gap: 0.75rem;">
+                            <button class="btn btn-primary" onclick="openEditVehicleModal('${vehicle.vehicleId}')" style="flex: 1; padding: 0.875rem; font-size: 1rem;">
+                                ✏️ แก้ไข
+                            </button>
+                            <button class="btn" style="background: var(--danger); color: white; padding: 0.875rem 1.25rem; font-size: 1rem;" onclick="deleteVehicle('${vehicle.vehicleId}')">
+                                🗑️ ลบ
+                            </button>
                         </div>
                     </div>
                 </div>
-            `;
-        }).join('');
-
-        if (!currentSelectedId && localVehicles.length > 0) {
-            selectVehicle(localVehicles[0].id, false); 
-        }
-
-    } catch (error) {
-        console.error('Error loading vehicles:', error);
-        utils.showNotification('โหลดข้อมูลรถล้มเหลว', 'error');
-    }
+            </div>
+        `;
+    }).join('');
 }
 
 // ========================================
 // Select Vehicle
 // ========================================
-function selectVehicle(vehicleId, showNoti = true) {
+
+function selectVehicle(vehicleId) {
     appState.switchVehicle(vehicleId);
-    if (showNoti) utils.showNotification('เปลี่ยนรถสำเร็จ', 'success');
+    loadVehicles();
+    utils.showNotification('เปลี่ยนรถสำเร็จ', 'success');
 }
 
 // ========================================
-// Modals
+// Add Vehicle Modal
 // ========================================
+
 function openAddVehicleModal() {
     document.getElementById('modalTitle').textContent = 'เพิ่มรถใหม่';
     document.getElementById('vehicleForm').reset();
@@ -141,121 +108,144 @@ function openAddVehicleModal() {
     modal.open('vehicleModal');
 }
 
+// ========================================
+// Edit Vehicle Modal
+// ========================================
+
 function openEditVehicleModal(vehicleId) {
-    const vehicle = localVehicles.find(v => v.id === vehicleId);
-    if (!vehicle) return;
+    const vehicle = mockData.vehicles.find(v => v.vehicleId === vehicleId);
+    if (!vehicle) {
+        utils.showNotification('ไม่พบข้อมูลรถ', 'error');
+        return;
+    }
 
     document.getElementById('modalTitle').textContent = 'แก้ไขข้อมูลรถ';
-    document.getElementById('editVehicleId').value = vehicle.id;
+    document.getElementById('editVehicleId').value = vehicle.vehicleId;
     document.getElementById('make').value = vehicle.make;
     document.getElementById('model').value = vehicle.model;
     document.getElementById('year').value = vehicle.year;
-    document.getElementById('licensePlate').value = vehicle.license_plate;
-    document.getElementById('mileage').value = vehicle.current_mileage || 0;
+    document.getElementById('licensePlate').value = vehicle.licensePlate;
+    document.getElementById('mileage').value = vehicle.mileage;
     document.getElementById('vin').value = vehicle.vin || '';
 
     modal.open('vehicleModal');
 }
 
 // ========================================
-// Submit Form & Upload Image
+// Submit Vehicle Form (Add/Edit)
 // ========================================
-async function submitVehicleForm(event) {
+
+function submitVehicleForm(event) {
     event.preventDefault();
+
     const form = event.target;
     const editVehicleId = document.getElementById('editVehicleId').value;
-    const userId = appState.currentUser ? appState.currentUser.userId : 'U001';
-    
-    utils.showNotification('กำลังบันทึกข้อมูล...', 'info');
-    
-    let finalImageUrl = null;
-
-    // ระบบอัปโหลดรูปภาพ
-    const fileInput = document.getElementById('vehicleImage');
-    if (fileInput && fileInput.files.length > 0) {
-        const file = fileInput.files[0];
-        const fileExt = file.name.split('.').pop();
-        const fileName = `${userId}_${Date.now()}.${fileExt}`;
-        
-        try {
-            // อัปโหลดขึ้น Storage (ถังชื่อ images)
-            const { error: uploadError } = await window.supabaseClient.storage
-                .from('images')
-                .upload(`vehicles/${fileName}`, file);
-                
-            if (uploadError) throw uploadError;
-
-            // ดึง Public URL ของรูปที่เพิ่งอัปโหลด
-            const { data: publicUrlData } = window.supabaseClient.storage
-                .from('images')
-                .getPublicUrl(`vehicles/${fileName}`);
-                
-            finalImageUrl = publicUrlData.publicUrl;
-        } catch (err) {
-            console.error('Upload Error:', err);
-            utils.showNotification('อัปโหลดรูปล้มเหลว บันทึกเฉพาะข้อมูล', 'error');
-        }
-    } else if (editVehicleId) {
-        // ถ้าไม่ได้เลือกรูปใหม่ตอนแก้ไข ให้ใช้รูปเดิม
-        const existingVehicle = localVehicles.find(v => v.id === editVehicleId);
-        finalImageUrl = existingVehicle ? existingVehicle.image_url : null;
-    }
-
-    const dbPayload = {
-        owner_id: userId,
+    const formData = {
         make: form.make.value.trim(),
         model: form.model.value.trim(),
         year: parseInt(form.year.value),
-        license_plate: form.licensePlate.value.trim(),
-        current_mileage: parseInt(form.mileage.value),
-        vin: form.vin.value.trim() || null,
-        image_url: finalImageUrl
+        licensePlate: form.licensePlate.value.trim(),
+        mileage: parseInt(form.mileage.value),
+        vin: form.vin.value.trim() || null
     };
 
-    try {
-        if (editVehicleId) {
-            const { error } = await window.supabaseClient.from('vehicles').update(dbPayload).eq('id', editVehicleId);
-            if (error) throw error;
-            utils.showNotification('แก้ไขข้อมูลรถสำเร็จ', 'success');
-        } else {
-            dbPayload.id = `V${Date.now()}`;
-            dbPayload.next_service_due = dbPayload.current_mileage + 5000;
-            const { error } = await window.supabaseClient.from('vehicles').insert([dbPayload]);
-            if (error) throw error;
-            utils.showNotification('เพิ่มรถใหม่สำเร็จ', 'success');
-        }
-
-        modal.close('vehicleModal');
-        loadVehicles(); 
-    } catch (error) {
-        console.error('Error saving vehicle:', error);
-        utils.showNotification('บันทึกข้อมูลไม่สำเร็จ', 'error');
+    // Validate
+    if (!formData.make || !formData.model || !formData.licensePlate) {
+        utils.showNotification('กรุณากรอกข้อมูลให้ครบถ้วน', 'error');
+        return;
     }
+
+    if (formData.year < 1900 || formData.year > 2030) {
+        utils.showNotification('ปีไม่ถูกต้อง', 'error');
+        return;
+    }
+
+    if (formData.mileage < 0) {
+        utils.showNotification('เลขไมล์ไม่ถูกต้อง', 'error');
+        return;
+    }
+
+    if (editVehicleId) {
+        // Edit existing vehicle
+        const vehicle = mockData.vehicles.find(v => v.vehicleId === editVehicleId);
+        if (vehicle) {
+            vehicle.make = formData.make;
+            vehicle.model = formData.model;
+            vehicle.year = formData.year;
+            vehicle.licensePlate = formData.licensePlate;
+            vehicle.mileage = formData.mileage;
+            vehicle.vin = formData.vin;
+
+            utils.showNotification('แก้ไขข้อมูลรถสำเร็จ', 'success');
+        }
+    } else {
+        // Add new vehicle
+        const newVehicleId = `V${String(mockData.vehicles.length + 1).padStart(3, '0')}`;
+        const newVehicle = {
+            vehicleId: newVehicleId,
+            ownerId: appState.currentUser.userId,
+            make: formData.make,
+            model: formData.model,
+            year: formData.year,
+            vin: formData.vin,
+            licensePlate: formData.licensePlate,
+            mileage: formData.mileage,
+            lastServiceDate: new Date().toISOString().split('T')[0],
+            nextServiceDue: formData.mileage + 5000,
+            image: null
+        };
+
+        mockData.vehicles.push(newVehicle);
+        appState.currentUser.registeredVehicles.push(newVehicleId);
+
+        utils.showNotification('เพิ่มรถใหม่สำเร็จ', 'success');
+    }
+
+    modal.close('vehicleModal');
+    loadVehicles();
 }
 
 // ========================================
-// Delete Vehicle 
+// Delete Vehicle
 // ========================================
-async function deleteVehicle(vehicleId) {
-    const vehicle = localVehicles.find(v => v.id === vehicleId);
-    if (!vehicle) return;
 
-    if (!confirm(`ต้องการลบรถ ${vehicle.make} ${vehicle.model} หรือไม่?`)) return;
-
-    try {
-        const { error } = await window.supabaseClient.from('vehicles').delete().eq('id', vehicleId);
-        if (error) throw error;
-
-        utils.showNotification('ลบรถสำเร็จ', 'success');
-        
-        if (localStorage.getItem('helpmecar_selected_vehicle') === vehicleId) {
-            localStorage.removeItem('helpmecar_selected_vehicle');
-            appState.currentVehicle = null;
-        }
-
-        loadVehicles();
-    } catch (error) {
-        console.error('Error deleting vehicle:', error);
-        utils.showNotification('ลบข้อมูลไม่สำเร็จ', 'error');
+function deleteVehicle(vehicleId) {
+    const vehicle = mockData.vehicles.find(v => v.vehicleId === vehicleId);
+    if (!vehicle) {
+        utils.showNotification('ไม่พบข้อมูลรถ', 'error');
+        return;
     }
+
+    // Check if it's the only vehicle
+    if (appState.getUserVehicles().length === 1) {
+        utils.showNotification('ไม่สามารถลบรถคันสุดท้ายได้', 'error');
+        return;
+    }
+
+    if (!confirm(`ต้องการลบรถ ${vehicle.make} ${vehicle.model} (${vehicle.licensePlate}) หรือไม่?\n\nการลบจะลบประวัติการซ่อมทั้งหมดด้วย`)) {
+        return;
+    }
+
+    // Remove from mockData.vehicles
+    const vehicleIndex = mockData.vehicles.findIndex(v => v.vehicleId === vehicleId);
+    if (vehicleIndex > -1) {
+        mockData.vehicles.splice(vehicleIndex, 1);
+    }
+
+    // Remove from user's registered vehicles
+    const userVehicleIndex = appState.currentUser.registeredVehicles.indexOf(vehicleId);
+    if (userVehicleIndex > -1) {
+        appState.currentUser.registeredVehicles.splice(userVehicleIndex, 1);
+    }
+
+    // If deleted vehicle was current, switch to first available
+    if (appState.currentVehicle && appState.currentVehicle.vehicleId === vehicleId) {
+        const remainingVehicles = appState.getUserVehicles();
+        if (remainingVehicles.length > 0) {
+            appState.switchVehicle(remainingVehicles[0].vehicleId);
+        }
+    }
+
+    utils.showNotification('ลบรถสำเร็จ', 'success');
+    loadVehicles();
 }

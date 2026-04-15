@@ -34,6 +34,52 @@
         .terms-content li {
             margin-bottom: 0.5rem;
         }
+        /* Floating Call Button */
+        .floating-call-btn {
+            position: fixed;
+            bottom: 90px; /* ตั้งค่าเผื่อความสูงของ Mobile Bottom Nav */
+            right: 20px;
+            background: linear-gradient(135deg, #10B981, #059669); /* สีเขียวสื่อถึงการโทร/พร้อมให้บริการ */
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            z-index: 1000;
+            text-decoration: none;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: pulse 2s infinite; /* เอฟเฟกต์กระเพื่อม */
+        }
+
+        .floating-call-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+        }
+
+        /* เอฟเฟกต์ Animation กระเพื่อม */
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 15px rgba(16, 185, 129, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        /* ปรับตำแหน่งสำหรับหน้าจอใหญ่ที่ไม่มี Bottom Nav */
+        @media (min-width: 601px) {
+            .floating-call-btn {
+                bottom: 30px;
+                right: 30px;
+            }
+        }
     </style>
 </head>
 
@@ -307,6 +353,9 @@
             <span class="bottom-nav-label">เมนู</span>
         </button>
     </nav>
+    <a href="tel:02999888" class="floating-call-btn" aria-label="โทรหาคอลเซ็นเตอร์">
+        📞
+    </a>
 
     <script src="../js/app.js"></script>
 </body>
